@@ -1,16 +1,18 @@
 # Builds an unsigned macOS app (dmg + zip) of this fork on GitHub's macOS
-# runner: Actions → Fork macOS build → Run workflow. No signing secrets are
-# needed; the app is signed ad hoc, so macOS asks to allow it on first launch.
+# runner and publishes it as a release: Actions → Fork macOS build → Run
+# workflow. No signing secrets are needed; the app is signed ad hoc, so macOS
+# asks to allow it on first launch.
 name: Fork macOS build
 
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 env:
   FLUTTER_VERSION: 3.47.5
+  RELEASE_TAG: fork-macos-build
 
 jobs:
   macos:
@@ -35,6 +37,30 @@ jobs:
         env:
           BAOCODE_PLUGIN_BASELINE: ${{ github.run_id }}
         run: dart run tool/build_macos.dart --remote-release
+      - name: Publish the installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$RELEASE_TAG"
+          title="BaoCode fork: message marks on the chat minimap"
+          notes=$(cat <<'EOF'
+          Unofficial build of the fork with a mark-for-review button on the
+          conversation minimap's message peek.
+
+          It is signed ad hoc, not notarised: after opening the dmg and
+          dragging BaoCode aside (do not replace the official app), allow it
+          in System Settings → Privacy & Security → Open Anyway.
+          EOF
+          )
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release edit "$tag" --title "$title" --notes "$notes"
+          else
+            gh release create "$tag" --title "$title" --notes "$notes" --latest
+          fi
+          gh release upload "$tag" \
+            build/installers/BaoCode-*.dmg \
+            build/installers/BaoCode-*-mac-*.zip \
+            --clobber
       - uses: actions/upload-artifact@v6
         with:
           name: baocode-macos-fork
