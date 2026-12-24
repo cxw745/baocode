@@ -32,6 +32,7 @@ jobs:
       - name: Publish the installers
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           ls -lh dist
           tag="$RELEASE_TAG"
