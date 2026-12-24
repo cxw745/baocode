@@ -5,7 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart' show Icon, Icons, Tooltip;
+import 'package:flutter/material.dart' show Icon, Icons;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -15,6 +15,7 @@ import '../../theme/workbench_theme.dart' show themeColors;
 import '../chat_column.dart';
 import '../chat_models.dart';
 import '../composer/composer_files.dart' show splitCodeAppendix;
+import '../floating/hover_tooltip.dart';
 import '../user_message_style.dart';
 import 'user_message_bubble.dart' show UserMessageBubble, UserMessagePreview;
 
@@ -2180,9 +2181,9 @@ class _MarkButton extends StatelessWidget {
     final label = marked
         ? (zh ? '取消标记' : 'Unmark')
         : (zh ? '标记待审查' : 'Mark for review');
-    return Tooltip(
-      message: label,
-      waitDuration: const Duration(milliseconds: 400),
+    return HoverTooltip(
+      content: (context) => Text(label),
+      showDelay: const Duration(milliseconds: 400),
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
         child: GestureDetector(
