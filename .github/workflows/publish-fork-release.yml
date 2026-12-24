@@ -1,0 +1,45 @@
+# Publishes an existing run's macOS artifact (baocode-macos-fork) as the
+# fork's release, without rebuilding: Actions → Publish fork release → Run
+# workflow with the run id to take it from.
+name: Publish fork release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: The Fork macOS build run whose artifact to publish
+        required: true
+        default: '51477939962'
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  RELEASE_TAG: fork-macos-build
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          name: baocode-macos-fork
+          path: dist
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Publish the installers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -lh dist
+          tag="$RELEASE_TAG"
+          title="BaoCode fork: message marks on the chat minimap"
+          notes="Unofficial build of the fork with a mark-for-review button on the conversation minimap's message peek. Signed ad hoc, not notarised: after opening the dmg and dragging BaoCode aside (do not replace the official app), allow it in System Settings > Privacy & Security > Open Anyway."
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release edit "$tag" --title "$title" --notes "$notes"
+          else
+            gh release create "$tag" --title "$title" --notes "$notes" --latest
+          fi
+          gh release upload "$tag" dist/* --clobber

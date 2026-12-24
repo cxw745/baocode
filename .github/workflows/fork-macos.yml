@@ -43,15 +43,7 @@ jobs:
         run: |
           tag="$RELEASE_TAG"
           title="BaoCode fork: message marks on the chat minimap"
-          notes=$(cat <<'EOF'
-          Unofficial build of the fork with a mark-for-review button on the
-          conversation minimap's message peek.
-
-          It is signed ad hoc, not notarised: after opening the dmg and
-          dragging BaoCode aside (do not replace the official app), allow it
-          in System Settings → Privacy & Security → Open Anyway.
-          EOF
-          )
+          notes="Unofficial build of the fork with a mark-for-review button on the conversation minimap's message peek. Signed ad hoc, not notarised: after opening the dmg and dragging BaoCode aside (do not replace the official app), allow it in System Settings > Privacy & Security > Open Anyway."
           if gh release view "$tag" > /dev/null 2>&1; then
             gh release edit "$tag" --title "$title" --notes "$notes"
           else
