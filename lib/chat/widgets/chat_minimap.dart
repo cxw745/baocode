@@ -1465,9 +1465,10 @@ class _ChatMinimapState extends State<ChatMinimap>
           : 0.0;
       final out = ChatMinimap._outset * lit;
       final marked = i < _marked.length && _marked[i];
-      // Marked for review: the caution colour, a little thicker.
+      // Marked for review: the opposite of the accent's hue, a little
+      // thicker.
       final thickness = _userMark + (marked ? 1.5 : 0) + 2 * lit;
-      _userPaint.color = (marked ? AppColors.caution : accent).withValues(
+      _userPaint.color = (marked ? AppColors.mark : accent).withValues(
         alpha: edge * (0.78 + 0.1 * hover + (0.22 - 0.1 * hover) * lit),
       );
       canvas.drawRRect(
@@ -2193,7 +2194,7 @@ class _MarkButton extends StatelessWidget {
             child: Icon(
               marked ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
               size: 16,
-              color: marked ? AppColors.caution : AppColors.textMuted,
+              color: marked ? AppColors.mark : AppColors.textMuted,
             ),
           ),
         ),
