@@ -1,0 +1,44 @@
+# Builds an unsigned macOS app (dmg + zip) of this fork on GitHub's macOS
+# runner: Actions → Fork macOS build → Run workflow. No signing secrets are
+# needed; the app is signed ad hoc, so macOS asks to allow it on first launch.
+name: Fork macOS build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.47.5
+
+jobs:
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+          pub-cache: true
+      # bao_iroh's Rust, built by its build hook unless the prebuilt is cached.
+      - id: iroh
+        uses: ./.github/actions/bao-iroh-prebuilt
+      - if: steps.iroh.outputs.hit != 'true'
+        uses: ./.github/actions/setup-rust
+      - name: Install create-dmg
+        run: brew install create-dmg
+      - name: Build and package
+        env:
+          BAOCODE_PLUGIN_BASELINE: ${{ github.run_id }}
+        run: dart run tool/build_macos.dart --remote-release
+      - uses: actions/upload-artifact@v6
+        with:
+          name: baocode-macos-fork
+          if-no-files-found: error
+          path: |
+            build/installers/BaoCode-*.dmg
+            build/installers/BaoCode-*-mac-*.zip
